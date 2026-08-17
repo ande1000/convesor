@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9x1 CONVESOR</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --preto:#0a0a0a;
+    --verde:#1fd45a;
+    --verde-escuro:#149c42;
+    --verde-sombra:#0e7d34;
+    --branco:#ffffff;
+    --cinza-texto:#0a2313;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family:'Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif;
+    background:var(--verde);
+    min-height:100vh;
+    color:var(--branco);
+  }
+
+  /* ---------- CABEÇALHO ---------- */
+  header{
+    background:var(--preto);
+    padding:22px 28px 26px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:12px;
+    border-bottom:6px solid var(--verde-escuro);
+  }
+
+  .logo{
+    display:flex;
+    align-items:baseline;
+    gap:2px;
+    line-height:1;
+  }
+
+  .logo .numero{
+    color:var(--verde);
+    font-size:clamp(38px,6vw,58px);
+    font-weight:900;
+    letter-spacing:-1px;
+    text-shadow:2px 2px 0 var(--verde-escuro);
+  }
+
+  .logo .nome{
+    color:var(--branco);
+    font-size:clamp(38px,6vw,58px);
+    font-weight:900;
+    letter-spacing:-1px;
+  }
+
+  .creditos{
+    text-align:right;
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:700;
+    font-size:13px;
+    line-height:1.5;
+    color:var(--branco);
+    padding-top:8px;
+  }
+
+  /* ---------- LISTA DE FERRAMENTAS ---------- */
+  main{
+    padding:34px 26px 60px;
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  .ferramenta{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    color:var(--branco);
+    font-family:'Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:900;
+    font-size:clamp(20px,3.4vw,28px);
+    padding:12px 6px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .12s ease, color .12s ease;
+    letter-spacing:.3px;
+  }
+
+  .ferramenta::before{
+    content:"›";
+    display:inline-block;
+    width:0;
+    opacity:0;
+    color:var(--preto);
+    transition:width .15s ease, opacity .15s ease;
+    font-weight:900;
+  }
+
+  .ferramenta:hover, .ferramenta:focus-visible{
+    color:var(--preto);
+    transform:translateX(6px);
+    outline:none;
+  }
+
+  .ferramenta:hover::before, .ferramenta:focus-visible::before{
+    width:22px;
+    opacity:1;
+  }
+
+  .ferramenta:active{ transform:translateX(6px) scale(.99); }
+
+  /* ---------- MODAL / POP-UP ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(6,20,10,.72);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:100;
+  }
+
+  .overlay.ativo{ display:flex; }
+
+  .modal{
+    background:var(--branco);
+    color:var(--cinza-texto);
+    width:100%;
+    max-width:480px;
+    max-height:88vh;
+    overflow-y:auto;
+    border-radius:14px;
+    border:6px solid var(--preto);
+    position:relative;
+    padding:30px 26px 26px;
+    font-family:Arial,Helvetica,sans-serif;
+  }
+
+  .modal h2{
+    font-family:'Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-size:24px;
+    color:var(--preto);
+    margin-bottom:18px;
+    padding-right:30px;
+  }
+
+  .fechar{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:var(--preto);
+    color:var(--verde);
+    border:none;
+    font-size:20px;
+    font-weight:900;
+    cursor:pointer;
+    line-height:1;
+  }
+
+  .fechar:hover{ background:var(--verde-escuro); color:var(--preto); }
+
+  .campo{
+    display:block;
+    width:100%;
+    margin-bottom:14px;
+  }
+
+  .campo label{
+    display:block;
+    font-weight:700;
+    font-size:13px;
+    margin-bottom:6px;
+    color:var(--verde-sombra);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+
+  input[type=text], input[type=tel], input[type=password], textarea, select{
+    width:100%;
+    padding:11px 12px;
+    border:2px solid #d7d7d7;
+    border-radius:8px;
+    font-size:15px;
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--cinza-texto);
+    resize:vertical;
+  }
+
+  input:focus, textarea:focus, select:focus{
+    outline:none;
+    border-color:var(--verde);
+  }
+
+  textarea{ min-height:120px; }
+
+  input[type=file]{
+    width:100%;
+    padding:10px;
+    border:2px dashed #bdbdbd;
+    border-radius:8px;
+    font-size:14px;
+    cursor:pointer;
+  }
+
+  .btn{
+    display:inline-block;
+    width:100%;
+    background:var(--verde);
+    color:var(--preto);
+    border:none;
+    padding:13px 16px;
+    border-radius:8px;
+    font-weight:900;
+    font-size:15px;
+    cursor:pointer;
+    margin-top:6px;
+    transition:background .12s ease;
+    font-family:'Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif;
+  }
+
+  .btn:hover{ background:var(--verde-escuro); }
+
+  .btn.secundario{
+    background:var(--preto);
+    color:var(--verde);
+  }
+
+  .btn.secundario:hover{ background:#222; }
+
+  .linha-botoes{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+  }
+
+  .linha-botoes .btn{ margin-top:0; }
+
+  .resultado{
+    margin-top:18px;
+    padding-top:16px;
+    border-top:2px dashed #d7d7d7;
+    display:none;
+  }
+
+  .resultado.ativo{ display:block; }
+
+  .resultado-link{
+    word-break:break-all;
+    background:#f2f2f2;
+    padding:12px;
+    border-radius:8px;
+    font-size:14px;
+    margin-bottom:10px;
+    color:var(--cinza-texto);
+    font-family:monospace;
+  }
+
+  #qr-caixa{
+    display:flex;
+    justify-content:center;
+    margin-bottom:14px;
+    background:#f2f2f2;
+    padding:16px;
+    border-radius:8px;
+  }
+
+  .aviso{
+    font-size:12px;
+    color:#888;
+    margin-top:10px;
+    line-height:1.4;
+  }
+
+  .texto-saida{
+    width:100%;
+    min-height:100px;
+    background:#f2f2f2;
+    border-radius:8px;
+    padding:12px;
+    font-family:monospace;
+    font-size:13px;
+    word-break:break-all;
+    color:var(--cinza-texto);
+    margin-bottom:10px;
+    white-space:pre-wrap;
+  }
+
+  .preview-imagem{
+    max-width:100%;
+    max-height:220px;
+    display:block;
+    margin:0 auto 14px;
+    border-radius:8px;
+    border:2px solid #eee;
+  }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:12px;
+    color:var(--preto);
+    opacity:.7;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ferramenta, .fechar, .btn{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="numero">9x1</span><span class="nome">CONVESOR</span>
+  </div>
+  <div class="creditos">
+    criandor da feramenta<br>
+    eduardo neves estudio<br>
+    jc produçoes 2026
+  </div>
+</header>
+
+<main>
+  <button class="ferramenta" data-modal="modal-zap">criar link pra o zap</button>
+  <button class="ferramenta" data-modal="modal-qr">cria QRcode</button>
+  <button class="ferramenta" data-modal="modal-falecomigo">fale comigo</button>
+  <button class="ferramenta" data-modal="modal-pdftext1">cria PDF pra text</button>
+  <button class="ferramenta" data-modal="modal-bloco">bloco de notas</button>
+  <button class="ferramenta" data-modal="modal-imgpdf">converter emages pra PDF</button>
+  <button class="ferramenta" data-modal="modal-pdftext2">converter texto pra PDF</button>
+  <button class="ferramenta" data-modal="modal-criptotexto">criptografa texto</button>
+  <button class="ferramenta" data-modal="modal-criptoimg">criptografar emagens</button>
+  <button class="ferramenta" data-modal="modal-criptovideo">criptografar vídeo</button>
+  <button class="ferramenta" data-modal="modal-criptoaudio">criptografar áudio</button>
+</main>
+
+<footer>9x1 CONVESOR — todas as ferramentas funcionam direto no seu navegador</footer>
+
+<!-- ===================== MODAL 1: LINK WHATSAPP ===================== -->
+<div class="overlay" id="modal-zap">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criar link pra o Zap</h2>
+    <div class="campo">
+      <label for="zap-numero">Número do telefone (com DDD e país)</label>
+      <input type="tel" id="zap-numero" placeholder="Ex: 5577999998888">
+    </div>
+    <div class="campo">
+      <label for="zap-mensagem">Mensagem personalizada (opcional)</label>
+      <textarea id="zap-mensagem" placeholder="Escreva a mensagem que já vai vir pronta no zap..."></textarea>
+    </div>
+    <button class="btn" id="zap-gerar">Gerar link</button>
+    <div class="resultado" id="zap-resultado">
+      <div class="resultado-link" id="zap-link"></div>
+      <button class="btn secundario" id="zap-copiar">Copiar link</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL 2: QR CODE ===================== -->
+<div class="overlay" id="modal-qr">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criar QR Code</h2>
+    <div class="campo">
+      <label for="qr-texto">Frase, número, CPF ou link</label>
+      <textarea id="qr-texto" placeholder="Digite aqui..."></textarea>
+    </div>
+    <button class="btn" id="qr-gerar">Gerar QR Code</button>
+    <div class="resultado" id="qr-resultado">
+      <div id="qr-caixa"></div>
+      <button class="btn secundario" id="qr-salvar">Salvar QR Code no computador</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL 2B: FALE COMIGO ===================== -->
+<div class="overlay" id="modal-falecomigo">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Fale comigo</h2>
+    <p class="aviso" style="margin-top:0;">Crie sua página pessoal de contato. Preencha seu nome e uma senha, e salve o arquivo. Você pode enviar esse arquivo .html para quem quiser: quem abrir vai precisar digitar a senha primeiro, e só depois vai ver a tela para preencher nome, telefone, e-mail e mensagem. Ao enviar, tudo vai direto para o seu WhatsApp — já identificando que veio da sua página.</p>
+    <div class="campo">
+      <label for="fale-criador-nome">Seu nome</label>
+      <input type="text" id="fale-criador-nome" placeholder="Digite seu nome">
+    </div>
+    <div class="campo">
+      <label for="fale-criador-senha">Crie uma senha para proteger seu nome</label>
+      <input type="password" id="fale-criador-senha" placeholder="Digite uma senha">
+    </div>
+    <button class="btn" id="fale-gerar">Salvar no computador</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL 3: PDF A PARTIR DE TEXTO (1) ===================== -->
+<div class="overlay" id="modal-pdftext1">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criar PDF pra texto</h2>
+    <div class="campo">
+      <label for="pdf1-texto">Digite o texto</label>
+      <textarea id="pdf1-texto" placeholder="Escreva o seu texto aqui..."></textarea>
+    </div>
+    <button class="btn" data-pdf-texto="pdf1-texto">Salvar como PDF</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL 4: BLOCO DE NOTAS ===================== -->
+<div class="overlay" id="modal-bloco">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Bloco de notas</h2>
+    <div class="campo">
+      <label for="bloco-texto">Suas anotações</label>
+      <textarea id="bloco-texto" style="min-height:200px" placeholder="Escreva o que quiser..."></textarea>
+    </div>
+    <button class="btn" id="bloco-salvar">Salvar no computador (.txt)</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL 5: IMAGEM PARA PDF ===================== -->
+<div class="overlay" id="modal-imgpdf">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Converter imagem pra PDF</h2>
+    <div class="campo">
+      <label for="imgpdf-arquivo">Escolha a imagem</label>
+      <input type="file" id="imgpdf-arquivo" accept="image/*">
+    </div>
+    <img id="imgpdf-preview" class="preview-imagem" style="display:none">
+    <button class="btn" id="imgpdf-salvar">Salvar como PDF</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL 6: PDF A PARTIR DE TEXTO (2) ===================== -->
+<div class="overlay" id="modal-pdftext2">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Converter texto pra PDF</h2>
+    <div class="campo">
+      <label for="pdf2-texto">Digite o texto</label>
+      <textarea id="pdf2-texto" placeholder="Escreva o seu texto aqui..."></textarea>
+    </div>
+    <button class="btn" data-pdf-texto="pdf2-texto">Salvar como PDF</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL 7: CRIPTOGRAFAR TEXTO ===================== -->
+<div class="overlay" id="modal-criptotexto">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criptografar texto</h2>
+    <div class="campo">
+      <label for="cripto-texto">Digite o texto</label>
+      <textarea id="cripto-texto" placeholder="Escreva o seu texto aqui..."></textarea>
+    </div>
+    <div class="campo">
+      <label for="cripto-senha">Crie uma senha para travar o arquivo</label>
+      <input type="password" id="cripto-senha" placeholder="Digite uma senha">
+    </div>
+    <button class="btn" id="cripto-gerar">Criptografar texto</button>
+    <div class="resultado" id="cripto-resultado">
+      <p class="aviso" style="margin-top:0; margin-bottom:12px;">Texto criptografado com sucesso. Ao salvar, você recebe um arquivo .html que pede a senha antes de mostrar o conteúdo.</p>
+      <button class="btn secundario" id="cripto-salvar">Salvar arquivo protegido por senha</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL 8: CRIPTOGRAFAR IMAGEM ===================== -->
+<div class="overlay" id="modal-criptoimg">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criptografar imagem</h2>
+    <div class="campo">
+      <label for="criptoimg-arquivo">Escolha ou carregue a imagem</label>
+      <input type="file" id="criptoimg-arquivo" accept="image/*">
+    </div>
+    <img id="criptoimg-preview" class="preview-imagem" style="display:none">
+    <div class="campo">
+      <label for="criptoimg-senha">Crie uma senha para travar o arquivo</label>
+      <input type="password" id="criptoimg-senha" placeholder="Digite uma senha">
+    </div>
+    <div class="campo">
+      <label for="criptoimg-tempo">Tempo até a imagem se autodestruir</label>
+      <select id="criptoimg-tempo">
+        <option value="5">5 minutos</option>
+        <option value="10" selected>10 minutos</option>
+        <option value="20">20 minutos</option>
+        <option value="30">30 minutos</option>
+      </select>
+    </div>
+    <button class="btn" id="criptoimg-gerar">Criptografar imagem</button>
+    <div class="resultado" id="criptoimg-resultado">
+      <canvas id="criptoimg-canvas" style="display:none"></canvas>
+      <img id="criptoimg-final" class="preview-imagem">
+      <button class="btn secundario" id="criptoimg-salvar">Salvar arquivo protegido por senha</button>
+      <p class="aviso">Ao salvar, você recebe um arquivo .html que pede a senha antes de mostrar a imagem. O tempo de autodestruição total (5, 10, 20 ou 30 min) começa a contar a partir de agora. Assim que a imagem for aberta, ela fica visível por 30 segundos e depois se autodestrói para sempre — não é possível vê-la de novo, nem com a senha certa. Guarde a senha: sem ela não é possível abrir a imagem antes disso.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL 9: CRIPTOGRAFAR VÍDEO ===================== -->
+<div class="overlay" id="modal-criptovideo">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criptografar vídeo</h2>
+    <div class="campo">
+      <label for="criptovideo-arquivo">Escolha ou carregue o vídeo</label>
+      <input type="file" id="criptovideo-arquivo" accept="video/*">
+    </div>
+    <video id="criptovideo-preview" class="preview-imagem" controls style="display:none"></video>
+    <div class="campo">
+      <label for="criptovideo-senha">Crie uma senha para travar o arquivo</label>
+      <input type="password" id="criptovideo-senha" placeholder="Digite uma senha">
+    </div>
+    <button class="btn" id="criptovideo-gerar">Criptografar vídeo</button>
+    <div class="resultado" id="criptovideo-resultado">
+      <p class="aviso" style="margin-top:0; margin-bottom:12px;">Vídeo criptografado com sucesso. Ao salvar, você recebe um arquivo .html que pede a senha antes de liberar o vídeo.</p>
+      <button class="btn secundario" id="criptovideo-salvar">Salvar arquivo protegido por senha</button>
+      <p class="aviso">Vídeos grandes podem demorar alguns segundos para processar e gerar um arquivo maior que o original. Alguns formatos (como certos .mov do iPhone) podem não exibir a imagem do vídeo em alguns navegadores — nesse caso, use o botão "Baixar arquivo original" depois de destravar, que salva o vídeo certinho no aparelho. Guarde a senha: sem ela não é possível recuperar o vídeo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL 10: CRIPTOGRAFAR ÁUDIO ===================== -->
+<div class="overlay" id="modal-criptoaudio">
+  <div class="modal">
+    <button class="fechar" data-fechar>×</button>
+    <h2>Criptografar áudio</h2>
+    <div class="campo">
+      <label for="criptoaudio-arquivo">Escolha ou carregue o áudio</label>
+      <input type="file" id="criptoaudio-arquivo" accept="audio/*">
+    </div>
+    <audio id="criptoaudio-preview" controls style="display:none; width:100%; margin-bottom:14px;"></audio>
+    <div class="campo">
+      <label for="criptoaudio-senha">Crie uma senha para travar o arquivo</label>
+      <input type="password" id="criptoaudio-senha" placeholder="Digite uma senha">
+    </div>
+    <button class="btn" id="criptoaudio-gerar">Criptografar áudio</button>
+    <div class="resultado" id="criptoaudio-resultado">
+      <p class="aviso" style="margin-top:0; margin-bottom:12px;">Áudio criptografado com sucesso. Ao salvar, você recebe um arquivo .html que pede a senha antes de liberar o áudio.</p>
+      <button class="btn secundario" id="criptoaudio-salvar">Salvar arquivo protegido por senha</button>
+      <p class="aviso">Áudios grandes podem demorar alguns segundos para processar e gerar um arquivo maior que o original. Guarde a senha: sem ela não é possível recuperar o áudio.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ ABRIR / FECHAR POP-UPS ============ */
+document.querySelectorAll('.ferramenta').forEach(function(botao){
+  botao.addEventListener('click', function(){
+    var alvo = document.getElementById(botao.dataset.modal);
+    alvo.classList.add('ativo');
+  });
+});
+
+document.querySelectorAll('[data-fechar]').forEach(function(botao){
+  botao.addEventListener('click', function(){
+    botao.closest('.overlay').classList.remove('ativo');
+  });
+});
+
+document.querySelectorAll('.overlay').forEach(function(overlay){
+  overlay.addEventListener('click', function(e){
+    if(e.target === overlay) overlay.classList.remove('ativo');
+  });
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.overlay.ativo').forEach(function(o){ o.classList.remove('ativo'); });
+  }
+});
+
+/* ============ 1. LINK WHATSAPP ============ */
+document.getElementById('zap-gerar').addEventListener('click', function(){
+  var numero = document.getElementById('zap-numero').value.replace(/\D/g,'');
+  if(!numero){ alert('Digite um número de telefone.'); return; }
+  var mensagem = document.getElementById('zap-mensagem').value.trim();
+  var link = 'https://wa.me/' + numero;
+  if(mensagem){ link += '?text=' + encodeURIComponent(mensagem); }
+  document.getElementById('zap-link').textContent = link;
+  document.getElementById('zap-resultado').classList.add('ativo');
+});
+
+document.getElementById('zap-copiar').addEventListener('click', function(){
+  var link = document.getElementById('zap-link').textContent;
+  navigator.clipboard.writeText(link).then(function(){
+    alert('Link copiado!');
+  }).catch(function(){
+    var t = document.createElement('textarea');
+    t.value = link; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); document.body.removeChild(t);
+    alert('Link copiado!');
+  });
+});
+
+/* ============ 2. QR CODE ============ */
+var qrObjetoAtual = null;
+
+document.getElementById('qr-gerar').addEventListener('click', function(){
+  var texto = document.getElementById('qr-texto').value.trim();
+  if(!texto){ alert('Digite uma frase, número ou link.'); return; }
+
+  try{
+    var caixa = document.getElementById('qr-caixa');
+    caixa.innerHTML = '';
+    qrObjetoAtual = new QRCode(caixa, {
+      text: texto,
+      width: 220,
+      height: 220,
+      colorDark: '#0a0a0a',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.L
+    });
+    document.getElementById('qr-resultado').classList.add('ativo');
+  }catch(erro){
+    alert('Esse texto é muito longo para caber num QR code. Tente um texto mais curto.');
+  }
+});
+
+document.getElementById('qr-salvar').addEventListener('click', function(){
+  var caixa = document.getElementById('qr-caixa');
+  var img = caixa.querySelector('img');
+  var canvas = caixa.querySelector('canvas');
+  var url = img ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
+  if(!url){ alert('Gere o QR Code primeiro.'); return; }
+  baixarArquivo(url, 'qrcode-9x1convesor.png');
+});
+
+/* ============ 2B. FALE COMIGO ============ */
+document.getElementById('fale-gerar').addEventListener('click', function(){
+  var nomeCriador = document.getElementById('fale-criador-nome').value.trim();
+  var senhaCriador = document.getElementById('fale-criador-senha').value;
+
+  if(!nomeCriador){ alert('Digite seu nome.'); return; }
+  if(!senhaCriador){ alert('Digite uma senha.'); return; }
+
+  var nomeCriptografado = criptografarTexto(nomeCriador, senhaCriador);
+  var html = gerarPaginaFaleComigo(nomeCriptografado, hashSenha(senhaCriador));
+  var blob = new Blob([html], {type:'text/html'});
+  var url = URL.createObjectURL(blob);
+  baixarArquivo(url, 'fale-comigo-9x1convesor.html');
+});
+
+function gerarPaginaFaleComigo(nomeCriptografado, hash){
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+  '<title>Fale comigo - 9x1 CONVESOR</title><style>' +
+  'body{font-family:Arial,Helvetica,sans-serif;background:#1fd45a;min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;padding:20px;}' +
+  '.caixa{background:#fff;border:6px solid #0a0a0a;border-radius:14px;max-width:460px;width:100%;padding:30px 26px;box-sizing:border-box;}' +
+  'h1{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:22px;color:#0a0a0a;margin:0 0 6px;}' +
+  'p{color:#333;font-size:14px;line-height:1.5;margin:0 0 16px;}' +
+  'label{display:block;font-weight:700;font-size:12px;margin-bottom:6px;color:#149c42;text-transform:uppercase;letter-spacing:.5px;}' +
+  '.campo{margin-bottom:14px;}' +
+  'input, textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #d7d7d7;border-radius:8px;font-size:15px;font-family:Arial,Helvetica,sans-serif;}' +
+  'textarea{min-height:90px;resize:vertical;}' +
+  'input:focus, textarea:focus{outline:none;border-color:#1fd45a;}' +
+  'button{width:100%;background:#1fd45a;color:#0a0a0a;border:none;padding:13px 16px;border-radius:8px;font-weight:900;font-size:15px;cursor:pointer;}' +
+  'button:hover{background:#149c42;}' +
+  '.erro{color:#c0392b;font-size:13px;margin-top:-6px;margin-bottom:12px;display:none;}' +
+  '#tela-formulario{display:none;}' +
+  '</style></head><body>' +
+  '<div class="caixa">' +
+  '<div id="tela-senha">' +
+  '<h1>🔒 Fale comigo</h1>' +
+  '<p>Esta página é protegida por senha. Digite a senha para continuar.</p>' +
+  '<div class="campo"><input type="password" id="campo-senha" placeholder="Digite a senha"></div>' +
+  '<p class="erro" id="msg-erro">Senha incorreta. Tente novamente.</p>' +
+  '<button id="btn-abrir">Entrar</button>' +
+  '</div>' +
+  '<div id="tela-formulario">' +
+  '<h1>💬 Fale comigo</h1>' +
+  '<p>Você está entrando em contato com <strong id="nome-criador">alguém</strong>. Preencha os campos abaixo para enviar sua mensagem.</p>' +
+  '<div class="campo"><label for="v-nome">Seu nome</label><input type="text" id="v-nome" placeholder="Digite seu nome"></div>' +
+  '<div class="campo"><label for="v-telefone">Seu telefone</label><input type="tel" id="v-telefone" placeholder="Ex: 77999998888"></div>' +
+  '<div class="campo"><label for="v-email">Seu Gmail</label><input type="text" id="v-email" placeholder="Digite seu e-mail"></div>' +
+  '<div class="campo"><label for="v-mensagem">Mensagem</label><textarea id="v-mensagem" placeholder="Escreva sua mensagem..."></textarea></div>' +
+  '<button id="v-enviar">Enviar</button>' +
+  '</div>' +
+  '</div>' +
+  '<script>' +
+  'var NOME_CRIPTOGRAFADO = "' + nomeCriptografado + '";' +
+  'var HASH = "' + hash + '";' +
+  'var nomeCriador = "alguém";' +
+  'function hashSenha(senha){var hash=0x811c9dc5;for(var i=0;i<senha.length;i++){hash^=senha.charCodeAt(i);hash=Math.imul(hash,0x01000193);}return (hash>>>0).toString(16).padStart(8,"0");}' +
+  'function descriptografarTexto(base64, senha){var binario=atob(base64);var senhaBytes=new TextEncoder().encode(senha);var bytes=new Uint8Array(binario.length);for(var i=0;i<binario.length;i++){bytes[i]=binario.charCodeAt(i);}var saida=new Uint8Array(bytes.length);for(var j=0;j<bytes.length;j++){saida[j]=bytes[j]^senhaBytes[j%senhaBytes.length];}return new TextDecoder().decode(saida);}' +
+  'function tentarAbrir(){' +
+  '  var senha = document.getElementById("campo-senha").value;' +
+  '  if(hashSenha(senha) !== HASH){' +
+  '    document.getElementById("msg-erro").style.display = "block";' +
+  '    return;' +
+  '  }' +
+  '  try{ nomeCriador = descriptografarTexto(NOME_CRIPTOGRAFADO, senha); }catch(e){}' +
+  '  document.getElementById("nome-criador").textContent = nomeCriador;' +
+  '  document.getElementById("tela-senha").style.display = "none";' +
+  '  document.getElementById("tela-formulario").style.display = "block";' +
+  '}' +
+  'document.getElementById("btn-abrir").addEventListener("click", tentarAbrir);' +
+  'document.getElementById("campo-senha").addEventListener("keydown", function(e){ if(e.key === "Enter") tentarAbrir(); });' +
+  'document.getElementById("v-enviar").addEventListener("click", function(){' +
+  '  var nome = document.getElementById("v-nome").value.trim();' +
+  '  var telefone = document.getElementById("v-telefone").value.trim();' +
+  '  var email = document.getElementById("v-email").value.trim();' +
+  '  var mensagem = document.getElementById("v-mensagem").value.trim();' +
+  '  if(!nome){ alert("Digite seu nome."); return; }' +
+  '  if(!telefone){ alert("Digite seu telefone."); return; }' +
+  '  var texto = "Olá! Vim pela página de " + nomeCriador + ".\\n" +' +
+  '    "Nome: " + nome + "\\n" +' +
+  '    "Telefone: " + telefone +' +
+  '    (email ? ("\\nGmail: " + email) : "") +' +
+  '    (mensagem ? ("\\nMensagem: " + mensagem) : "");' +
+  '  var link = "https://wa.me/5577991130508?text=" + encodeURIComponent(texto);' +
+  '  window.open(link, "_blank");' +
+  '});' +
+  '<\/script>' +
+  '</body></html>';
+}
+
+/* ============ 3 e 6. TEXTO PARA PDF ============ */
+document.querySelectorAll('[data-pdf-texto]').forEach(function(botao){
+  botao.addEventListener('click', function(){
+    var idCampo = botao.dataset.pdfTexto;
+    var texto = document.getElementById(idCampo).value.trim();
+    if(!texto){ alert('Digite um texto.'); return; }
+
+    var jsPDFRef = window.jspdf.jsPDF;
+    var doc = new jsPDFRef();
+    var margem = 15;
+    var largura = doc.internal.pageSize.getWidth() - margem * 2;
+    var linhas = doc.splitTextToSize(texto, largura);
+    doc.setFontSize(12);
+    doc.text(linhas, margem, 20);
+    doc.save('texto-9x1convesor.pdf');
+  });
+});
+
+/* ============ 4. BLOCO DE NOTAS ============ */
+document.getElementById('bloco-salvar').addEventListener('click', function(){
+  var texto = document.getElementById('bloco-texto').value;
+  if(!texto.trim()){ alert('Escreva algo antes de salvar.'); return; }
+  var blob = new Blob([texto], {type:'text/plain'});
+  var url = URL.createObjectURL(blob);
+  baixarArquivo(url, 'notas-9x1convesor.txt');
+});
+
+/* ============ 5. IMAGEM PARA PDF ============ */
+var imgpdfDados = null;
+
+document.getElementById('imgpdf-arquivo').addEventListener('change', function(e){
+  var arquivo = e.target.files[0];
+  if(!arquivo) return;
+  var leitor = new FileReader();
+  leitor.onload = function(ev){
+    imgpdfDados = ev.target.result;
+    var preview = document.getElementById('imgpdf-preview');
+    preview.src = imgpdfDados;
+    preview.style.display = 'block';
+  };
+  leitor.readAsDataURL(arquivo);
+});
+
+document.getElementById('imgpdf-salvar').addEventListener('click', function(){
+  if(!imgpdfDados){ alert('Escolha uma imagem primeiro.'); return; }
+  var imagem = new Image();
+  imagem.onload = function(){
+    var jsPDFRef = window.jspdf.jsPDF;
+    var orientacao = imagem.width > imagem.height ? 'l' : 'p';
+    var doc = new jsPDFRef({ orientation: orientacao, unit: 'px', format: [imagem.width, imagem.height] });
+    doc.addImage(imgpdfDados, 'JPEG', 0, 0, imagem.width, imagem.height);
+    doc.save('imagem-9x1convesor.pdf');
+  };
+  imagem.src = imgpdfDados;
+});
+
+/* ============ 7. CRIPTOGRAFAR TEXTO ============ */
+/* cifra própria, sem depender de biblioteca externa: XOR com a senha + Base64 */
+function criptografarTexto(texto, senha){
+  var textoBytes = new TextEncoder().encode(texto);
+  var senhaBytes = new TextEncoder().encode(senha);
+  var saida = new Uint8Array(textoBytes.length);
+  for(var i = 0; i < textoBytes.length; i++){
+    saida[i] = textoBytes[i] ^ senhaBytes[i % senhaBytes.length];
+  }
+  var binario = '';
+  for(var j = 0; j < saida.length; j++){ binario += String.fromCharCode(saida[j]); }
+  return btoa(binario);
+}
+
+/* hash simples (FNV-1a) só para conferir se a senha digitada está certa */
+function hashSenha(senha){
+  var hash = 0x811c9dc5;
+  for(var i = 0; i < senha.length; i++){
+    hash ^= senha.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8,'0');
+}
+
+var textoCriptografadoAtual = null;
+var senhaCriptoTextoAtual = null;
+
+document.getElementById('cripto-gerar').addEventListener('click', function(){
+  try{
+    var texto = document.getElementById('cripto-texto').value;
+    var senha = document.getElementById('cripto-senha').value;
+    if(!texto.trim()){ alert('Digite um texto.'); return; }
+    if(!senha){ alert('Digite uma senha.'); return; }
+
+    textoCriptografadoAtual = criptografarTexto(texto, senha);
+    senhaCriptoTextoAtual = senha;
+    document.getElementById('cripto-resultado').classList.add('ativo');
+  }catch(erro){
+    alert('Não foi possível criptografar: ' + erro.message);
+  }
+});
+
+document.getElementById('cripto-salvar').addEventListener('click', function(){
+  if(!textoCriptografadoAtual){ alert('Criptografe um texto primeiro.'); return; }
+  var html = gerarPaginaProtegidaTexto(textoCriptografadoAtual, hashSenha(senhaCriptoTextoAtual));
+  var blob = new Blob([html], {type:'text/html'});
+  var url = URL.createObjectURL(blob);
+  baixarArquivo(url, 'texto-protegido-9x1convesor.html');
+});
+
+function gerarPaginaProtegidaTexto(payload, hash){
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+  '<title>Arquivo protegido - 9x1 CONVESOR</title><style>' +
+  'body{font-family:Arial,Helvetica,sans-serif;background:#1fd45a;min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;padding:20px;}' +
+  '.caixa{background:#fff;border:6px solid #0a0a0a;border-radius:14px;max-width:460px;width:100%;padding:30px 26px;box-sizing:border-box;}' +
+  'h1{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:20px;color:#0a0a0a;margin:0 0 6px;}' +
+  'p{color:#333;font-size:14px;line-height:1.5;margin:0 0 18px;}' +
+  'input{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #d7d7d7;border-radius:8px;font-size:15px;margin-bottom:12px;}' +
+  'input:focus{outline:none;border-color:#1fd45a;}' +
+  'button{width:100%;background:#1fd45a;color:#0a0a0a;border:none;padding:13px 16px;border-radius:8px;font-weight:900;font-size:15px;cursor:pointer;}' +
+  'button:hover{background:#149c42;}' +
+  '.erro{color:#c0392b;font-size:13px;margin-top:-6px;margin-bottom:12px;display:none;}' +
+  'textarea{width:100%;box-sizing:border-box;min-height:180px;padding:12px;border:2px solid #d7d7d7;border-radius:8px;font-family:monospace;font-size:14px;color:#0a2313;margin-bottom:12px;}' +
+  '#tela-conteudo{display:none;}' +
+  '</style></head><body>' +
+  '<div class="caixa">' +
+  '<div id="tela-senha">' +
+  '<h1>🔒 Arquivo protegido</h1>' +
+  '<p>Este arquivo foi criptografado pelo 9x1 CONVESOR. Digite a senha para ver o conteúdo.</p>' +
+  '<input type="password" id="campo-senha" placeholder="Digite a senha">' +
+  '<p class="erro" id="msg-erro">Senha incorreta. Tente novamente.</p>' +
+  '<button id="btn-abrir">Abrir arquivo</button>' +
+  '</div>' +
+  '<div id="tela-conteudo">' +
+  '<h1>🔓 Conteúdo liberado</h1>' +
+  '<textarea id="texto-final" readonly></textarea>' +
+  '<button id="btn-baixar">Baixar como .txt</button>' +
+  '</div>' +
+  '</div>' +
+  '<script>' +
+  'var PAYLOAD = "' + payload + '";' +
+  'var HASH = "' + hash + '";' +
+  'function hashSenha(senha){var hash=0x811c9dc5;for(var i=0;i<senha.length;i++){hash^=senha.charCodeAt(i);hash=Math.imul(hash,0x01000193);}return (hash>>>0).toString(16).padStart(8,"0");}' +
+  'function descriptografarTexto(base64, senha){var binario=atob(base64);var senhaBytes=new TextEncoder().encode(senha);var bytes=new Uint8Array(binario.length);for(var i=0;i<binario.length;i++){bytes[i]=binario.charCodeAt(i);}var saida=new Uint8Array(bytes.length);for(var j=0;j<bytes.length;j++){saida[j]=bytes[j]^senhaBytes[j%senhaBytes.length];}return new TextDecoder().decode(saida);}' +
+  'function tentarAbrir(){' +
+  '  var senha = document.getElementById("campo-senha").value;' +
+  '  if(hashSenha(senha) !== HASH){' +
+  '    document.getElementById("msg-erro").style.display = "block";' +
+  '    return;' +
+  '  }' +
+  '  var texto = descriptografarTexto(PAYLOAD, senha);' +
+  '  document.getElementById("texto-final").value = texto;' +
+  '  document.getElementById("tela-senha").style.display = "none";' +
+  '  document.getElementById("tela-conteudo").style.display = "block";' +
+  '  document.getElementById("btn-baixar").onclick = function(){' +
+  '    var blob = new Blob([texto], {type:"text/plain"});' +
+  '    var url = URL.createObjectURL(blob);' +
+  '    var a = document.createElement("a");' +
+  '    a.href = url; a.download = "texto-9x1convesor.txt";' +
+  '    document.body.appendChild(a); a.click(); document.body.removeChild(a);' +
+  '  };' +
+  '}' +
+  'document.getElementById("btn-abrir").addEventListener("click", tentarAbrir);' +
+  'document.getElementById("campo-senha").addEventListener("keydown", function(e){ if(e.key === "Enter") tentarAbrir(); });' +
+  '<\/script>' +
+  '</body></html>';
+}
+
+/* ============ 8. CRIPTOGRAFAR IMAGEM ============ */
+var criptoimgDados = null;
+var criptoimgCriptografadaAtual = null;
+var criptoimgSenhaAtual = null;
+var criptoimgLarguraAtual = null;
+var criptoimgAlturaAtual = null;
+
+document.getElementById('criptoimg-arquivo').addEventListener('change', function(e){
+  var arquivo = e.target.files[0];
+  if(!arquivo) return;
+  var leitor = new FileReader();
+  leitor.onload = function(ev){
+    criptoimgDados = ev.target.result;
+    var preview = document.getElementById('criptoimg-preview');
+    preview.src = criptoimgDados;
+    preview.style.display = 'block';
+    document.getElementById('criptoimg-resultado').classList.remove('ativo');
+  };
+  leitor.readAsDataURL(arquivo);
+});
+
+document.getElementById('criptoimg-gerar').addEventListener('click', function(){
+  var senha = document.getElementById('criptoimg-senha').value;
+  if(!criptoimgDados){ alert('Escolha uma imagem primeiro.'); return; }
+  if(!senha){ alert('Digite uma senha.'); return; }
+
+  var imagem = new Image();
+
+  imagem.onerror = function(){
+    alert('Não foi possível carregar essa imagem. Tente outro arquivo.');
+  };
+
+  imagem.onload = function(){
+    try{
+      var canvas = document.getElementById('criptoimg-canvas');
+      canvas.width = imagem.naturalWidth || imagem.width;
+      canvas.height = imagem.naturalHeight || imagem.height;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(imagem, 0, 0);
+
+      var quadro = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var dados = quadro.data;
+
+      // gera uma sequência de números a partir da senha (chave)
+      var chave = [];
+      for(var i = 0; i < senha.length; i++){ chave.push(senha.charCodeAt(i) % 256); }
+      if(chave.length === 0) chave = [42];
+
+      for(var p = 0; p < dados.length; p += 4){
+        var k = chave[(p / 4) % chave.length];
+        dados[p]     = dados[p]     ^ k;         // R
+        dados[p + 1] = dados[p + 1] ^ k;         // G
+        dados[p + 2] = dados[p + 2] ^ k;         // B
+        // alfa (p+3) fica intacto para a imagem continuar visível como arquivo
+      }
+
+      ctx.putImageData(quadro, 0, 0);
+      var urlFinal = canvas.toDataURL('image/png');
+      var finalImg = document.getElementById('criptoimg-final');
+      finalImg.src = urlFinal;
+
+      criptoimgCriptografadaAtual = urlFinal;
+      criptoimgSenhaAtual = senha;
+      criptoimgLarguraAtual = canvas.width;
+      criptoimgAlturaAtual = canvas.height;
+
+      document.getElementById('criptoimg-resultado').classList.add('ativo');
+    }catch(erro){
+      alert('Não foi possível criptografar a imagem: ' + erro.message);
+    }
+  };
+
+  imagem.src = criptoimgDados;
+});
+
+document.getElementById('criptoimg-salvar').addEventListener('click', function(){
+  if(!criptoimgCriptografadaAtual){ alert('Criptografe uma imagem primeiro.'); return; }
+  var minutos = parseInt(document.getElementById('criptoimg-tempo').value, 10) || 10;
+  var expiraEm = Date.now() + (minutos * 60 * 1000);
+  var idArquivo = 'img_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+  var html = gerarPaginaProtegidaImagem(criptoimgCriptografadaAtual, hashSenha(criptoimgSenhaAtual), criptoimgLarguraAtual, criptoimgAlturaAtual, expiraEm, idArquivo);
+  var blob = new Blob([html], {type:'text/html'});
+  var url = URL.createObjectURL(blob);
+  baixarArquivo(url, 'imagem-protegida-9x1convesor.html');
+});
+
+function gerarPaginaProtegidaImagem(imagemCriptografada, hash, largura, altura, expiraEm, idArquivo){
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+  '<title>Imagem protegida - 9x1 CONVESOR</title><style>' +
+  'body{font-family:Arial,Helvetica,sans-serif;background:#1fd45a;min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;padding:20px;}' +
+  '.caixa{background:#fff;border:6px solid #0a0a0a;border-radius:14px;max-width:460px;width:100%;padding:30px 26px;box-sizing:border-box;}' +
+  'h1{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:20px;color:#0a0a0a;margin:0 0 6px;}' +
+  'p{color:#333;font-size:14px;line-height:1.5;margin:0 0 18px;}' +
+  'input{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #d7d7d7;border-radius:8px;font-size:15px;margin-bottom:12px;}' +
+  'input:focus{outline:none;border-color:#1fd45a;}' +
+  'button{width:100%;background:#1fd45a;color:#0a0a0a;border:none;padding:13px 16px;border-radius:8px;font-weight:900;font-size:15px;cursor:pointer;}' +
+  'button:hover{background:#149c42;}' +
+  '.erro{color:#c0392b;font-size:13px;margin-top:-6px;margin-bottom:12px;display:none;}' +
+  'img{width:100%;border-radius:8px;margin-bottom:10px;display:block;}' +
+  '#tela-conteudo, #tela-expirado, #tela-destruida{display:none;}' +
+  '.contagem{font-size:13px;color:#149c42;font-weight:700;text-align:center;margin-bottom:14px;}' +
+  '</style></head><body>' +
+  '<div class="caixa">' +
+  '<div id="tela-senha">' +
+  '<h1>🔒 Imagem protegida</h1>' +
+  '<p>Esta imagem foi criptografada pelo 9x1 CONVESOR e tem autodestruição programada. Digite a senha para ver o conteúdo.</p>' +
+  '<input type="password" id="campo-senha" placeholder="Digite a senha">' +
+  '<p class="erro" id="msg-erro">Senha incorreta. Tente novamente.</p>' +
+  '<button id="btn-abrir">Abrir arquivo</button>' +
+  '</div>' +
+  '<div id="tela-expirado">' +
+  '<h1>💥 Imagem autodestruída</h1>' +
+  '<p>O tempo dessa imagem já passou. Ela se autodestruiu e não está mais disponível, mesmo com a senha certa.</p>' +
+  '</div>' +
+  '<div id="tela-destruida">' +
+  '<h1>💥 Imagem autodestruída</h1>' +
+  '<p>Esta imagem já foi visualizada e ficou visível por 30 segundos. Ela se autodestruiu permanentemente e não pode mais ser vista, nem com a senha certa.</p>' +
+  '</div>' +
+  '<div id="tela-conteudo">' +
+  '<h1>🔓 Imagem liberada</h1>' +
+  '<p class="contagem" id="texto-contagem">Esta imagem vai se autodestruir em 30 segundos e não poderá mais ser vista...</p>' +
+  '<canvas id="canvas-final" style="display:none;"></canvas>' +
+  '<img id="img-final">' +
+  '<button id="btn-baixar">Baixar imagem original</button>' +
+  '</div>' +
+  '</div>' +
+  '<script>' +
+  'var IMAGEM = "' + imagemCriptografada + '";' +
+  'var HASH = "' + hash + '";' +
+  'var LARGURA = ' + largura + ';' +
+  'var ALTURA = ' + altura + ';' +
+  'var EXPIRA_EM = ' + expiraEm + ';' +
+  'var ID_ARQUIVO = "' + idArquivo + '";' +
+  'var CHAVE_DESTRUIDO = "destruido_" + ID_ARQUIVO;' +
+  'var urlDescriptografada = null;' +
+  'var contadorVisual = null;' +
+  'function hashSenha(senha){var hash=0x811c9dc5;for(var i=0;i<senha.length;i++){hash^=senha.charCodeAt(i);hash=Math.imul(hash,0x01000193);}return (hash>>>0).toString(16).padStart(8,"0");}' +
+  'function jaExpirou(){ return Date.now() >= EXPIRA_EM; }' +
+  'function jaFoiDestruida(){' +
+  '  try{ return localStorage.getItem(CHAVE_DESTRUIDO) === "1"; }catch(e){ return false; }' +
+  '}' +
+  'function marcarComoDestruida(){' +
+  '  try{ localStorage.setItem(CHAVE_DESTRUIDO, "1"); }catch(e){}' +
+  '  urlDescriptografada = null;' +
+  '}' +
+  'function mostrarDestruida(){' +
+  '  clearInterval(contadorVisual);' +
+  '  document.getElementById("tela-senha").style.display = "none";' +
+  '  document.getElementById("tela-conteudo").style.display = "none";' +
+  '  document.getElementById("tela-expirado").style.display = "none";' +
+  '  document.getElementById("tela-destruida").style.display = "block";' +
+  '}' +
+  'function mostrarExpirado(){' +
+  '  clearInterval(contadorVisual);' +
+  '  document.getElementById("tela-senha").style.display = "none";' +
+  '  document.getElementById("tela-conteudo").style.display = "none";' +
+  '  document.getElementById("tela-destruida").style.display = "none";' +
+  '  document.getElementById("tela-expirado").style.display = "block";' +
+  '}' +
+  'if(jaFoiDestruida()){ mostrarDestruida(); }' +
+  'else if(jaExpirou()){ mostrarExpirado(); }' +
+  'function descriptografarImagem(senha, callback){' +
+  '  var imagem = new Image();' +
+  '  imagem.onload = function(){' +
+  '    var canvas = document.getElementById("canvas-final");' +
+  '    canvas.width = LARGURA; canvas.height = ALTURA;' +
+  '    var ctx = canvas.getContext("2d");' +
+  '    ctx.drawImage(imagem, 0, 0);' +
+  '    var quadro = ctx.getImageData(0, 0, LARGURA, ALTURA);' +
+  '    var dados = quadro.data;' +
+  '    var chave = [];' +
+  '    for(var i=0;i<senha.length;i++){ chave.push(senha.charCodeAt(i) % 256); }' +
+  '    if(chave.length===0) chave=[42];' +
+  '    for(var p=0;p<dados.length;p+=4){' +
+  '      var k = chave[(p/4)%chave.length];' +
+  '      dados[p]=dados[p]^k; dados[p+1]=dados[p+1]^k; dados[p+2]=dados[p+2]^k;' +
+  '    }' +
+  '    ctx.putImageData(quadro, 0, 0);' +
+  '    callback(canvas.toDataURL("image/png"));' +
+  '  };' +
+  '  imagem.src = IMAGEM;' +
+  '}' +
+  'function tentarAbrir(){' +
+  '  if(jaFoiDestruida()){ mostrarDestruida(); return; }' +
+  '  if(jaExpirou()){ mostrarExpirado(); return; }' +
+  '  var senha = document.getElementById("campo-senha").value;' +
+  '  if(hashSenha(senha) !== HASH){' +
+  '    document.getElementById("msg-erro").style.display = "block";' +
+  '    return;' +
+  '  }' +
+  '  document.getElementById("msg-erro").style.display = "none";' +
+  '  descriptografarImagem(senha, function(url){' +
+  '    if(jaFoiDestruida()){ mostrarDestruida(); return; }' +
+  '    if(jaExpirou()){ mostrarExpirado(); return; }' +
+  '    urlDescriptografada = url;' +
+  '    document.getElementById("tela-senha").style.display = "none";' +
+  '    document.getElementById("tela-conteudo").style.display = "block";' +
+  '    document.getElementById("img-final").src = urlDescriptografada;' +
+  '    document.getElementById("btn-baixar").onclick = function(){' +
+  '      var a = document.createElement("a");' +
+  '      a.href = urlDescriptografada; a.download = "imagem-9x1convesor.png";' +
+  '      document.body.appendChild(a); a.click(); document.body.removeChild(a);' +
+  '    };' +
+  '    var restante = 30;' +
+  '    document.getElementById("texto-contagem").textContent = "Esta imagem vai se autodestruir em " + restante + " segundos e não poderá mais ser vista...";' +
+  '    clearInterval(contadorVisual);' +
+  '    contadorVisual = setInterval(function(){' +
+  '      restante--;' +
+  '      if(restante <= 0){' +
+  '        marcarComoDestruida();' +
+  '        mostrarDestruida();' +
+  '      } else {' +
+  '        document.getElementById("texto-contagem").textContent = "Esta imagem vai se autodestruir em " + restante + " segundos e não poderá mais ser vista...";' +
+  '      }' +
+  '    }, 1000);' +
+  '  });' +
+  '}' +
+  'document.getElementById("btn-abrir").addEventListener("click", tentarAbrir);' +
+  'document.getElementById("campo-senha").addEventListener("keydown", function(e){ if(e.key === "Enter") tentarAbrir(); });' +
+  '<\/script>' +
+  '</body></html>';
+}
+
+/* ============ 9 e 10. CRIPTOGRAFAR VÍDEO / ÁUDIO ============ */
+/* funções genéricas para qualquer arquivo binário (vídeo, áudio, etc.) */
+
+function bufferParaBase64(uint8array){
+  var binario = '';
+  var tamanhoBloco = 0x8000;
+  for(var i = 0; i < uint8array.length; i += tamanhoBloco){
+    var pedaco = uint8array.subarray(i, i + tamanhoBloco);
+    binario += String.fromCharCode.apply(null, pedaco);
+  }
+  return btoa(binario);
+}
+
+/* alguns navegadores/celulares não informam o "type" do arquivo (fica vazio) — 
+   nesse caso, adivinha o tipo certo pela extensão do nome do arquivo */
+function adivinharMime(nomeArquivo, tipoOriginal, categoria){
+  if(tipoOriginal){ return tipoOriginal; }
+  var ext = (nomeArquivo.split('.').pop() || '').toLowerCase();
+  var mapaVideo = { mp4:'video/mp4', webm:'video/webm', mov:'video/quicktime', qt:'video/quicktime', mkv:'video/x-matroska', avi:'video/x-msvideo', m4v:'video/mp4', '3gp':'video/3gpp', ogv:'video/ogg' };
+  var mapaAudio = { mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', oga:'audio/ogg', m4a:'audio/mp4', aac:'audio/aac', flac:'audio/flac', opus:'audio/opus', wma:'audio/x-ms-wma' };
+  var mapa = categoria === 'video' ? mapaVideo : mapaAudio;
+  return mapa[ext] || (categoria === 'video' ? 'video/mp4' : 'audio/mpeg');
+}
+
+function base64ParaBuffer(base64){
+  var binario = atob(base64);
+  var bytes = new Uint8Array(binario.length);
+  for(var i = 0; i < binario.length; i++){ bytes[i] = binario.charCodeAt(i); }
+  return bytes;
+}
+
+function xorComSenha(bytes, senha){
+  var senhaBytes = new TextEncoder().encode(senha);
+  var saida = new Uint8Array(bytes.length);
+  for(var i = 0; i < bytes.length; i++){
+    saida[i] = bytes[i] ^ senhaBytes[i % senhaBytes.length];
+  }
+  return saida;
+}
+
+function gerarPaginaProtegidaArquivo(payloadBase64, hash, mimeType, nomeArquivo, tipoMidia){
+  var tagMidia = tipoMidia === 'video'
+    ? '<video id="midia-final" controls playsinline preload="metadata"></video>'
+    : '<audio id="midia-final" controls style="width:100%;"></audio>';
+
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+  '<title>Arquivo protegido - 9x1 CONVESOR</title><style>' +
+  'body{font-family:Arial,Helvetica,sans-serif;background:#1fd45a;min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;padding:20px;}' +
+  '.caixa{background:#fff;border:6px solid #0a0a0a;border-radius:14px;max-width:460px;width:100%;padding:30px 26px;box-sizing:border-box;}' +
+  'h1{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:20px;color:#0a0a0a;margin:0 0 6px;}' +
+  'p{color:#333;font-size:14px;line-height:1.5;margin:0 0 18px;}' +
+  'input{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #d7d7d7;border-radius:8px;font-size:15px;margin-bottom:12px;}' +
+  'input:focus{outline:none;border-color:#1fd45a;}' +
+  'button{width:100%;background:#1fd45a;color:#0a0a0a;border:none;padding:13px 16px;border-radius:8px;font-weight:900;font-size:15px;cursor:pointer;}' +
+  'button:hover{background:#149c42;}' +
+  '.erro{color:#c0392b;font-size:13px;margin-top:-6px;margin-bottom:12px;display:none;}' +
+  'video, audio{width:100%;border-radius:8px;margin-bottom:14px;display:block;}' +
+  'video{background:#000;min-height:200px;}' +
+  '#tela-conteudo{display:none;}' +
+  '#carregando{display:none;font-size:13px;color:#666;margin-bottom:12px;}' +
+  '</style></head><body>' +
+  '<div class="caixa">' +
+  '<div id="tela-senha">' +
+  '<h1>🔒 Arquivo protegido</h1>' +
+  '<p>Este arquivo foi criptografado pelo 9x1 CONVESOR. Digite a senha para liberar o conteúdo.</p>' +
+  '<input type="password" id="campo-senha" placeholder="Digite a senha">' +
+  '<p class="erro" id="msg-erro">Senha incorreta. Tente novamente.</p>' +
+  '<p id="carregando">Liberando arquivo, aguarde...</p>' +
+  '<button id="btn-abrir">Abrir arquivo</button>' +
+  '</div>' +
+  '<div id="tela-conteudo">' +
+  '<h1>🔓 Arquivo liberado</h1>' +
+  tagMidia +
+  '<button id="btn-baixar">Baixar arquivo original</button>' +
+  '</div>' +
+  '</div>' +
+  '<script>' +
+  'var PAYLOAD = "' + payloadBase64 + '";' +
+  'var HASH = "' + hash + '";' +
+  'var MIME = "' + mimeType + '";' +
+  'var NOME = "' + nomeArquivo.replace(/"/g,'') + '";' +
+  'function hashSenha(senha){var hash=0x811c9dc5;for(var i=0;i<senha.length;i++){hash^=senha.charCodeAt(i);hash=Math.imul(hash,0x01000193);}return (hash>>>0).toString(16).padStart(8,"0");}' +
+  'function base64ParaBuffer(base64){var binario=atob(base64);var bytes=new Uint8Array(binario.length);for(var i=0;i<binario.length;i++){bytes[i]=binario.charCodeAt(i);}return bytes;}' +
+  'function xorComSenha(bytes, senha){var senhaBytes=new TextEncoder().encode(senha);var saida=new Uint8Array(bytes.length);for(var i=0;i<bytes.length;i++){saida[i]=bytes[i]^senhaBytes[i%senhaBytes.length];}return saida;}' +
+  'function tentarAbrir(){' +
+  '  var senha = document.getElementById("campo-senha").value;' +
+  '  if(hashSenha(senha) !== HASH){' +
+  '    document.getElementById("msg-erro").style.display = "block";' +
+  '    return;' +
+  '  }' +
+  '  document.getElementById("msg-erro").style.display = "none";' +
+  '  document.getElementById("carregando").style.display = "block";' +
+  '  setTimeout(function(){' +
+  '    var bytesCriptografados = base64ParaBuffer(PAYLOAD);' +
+  '    var bytesOriginais = xorComSenha(bytesCriptografados, senha);' +
+  '    var blob = new Blob([bytesOriginais], {type: MIME});' +
+  '    var url = URL.createObjectURL(blob);' +
+  '    var midia = document.getElementById("midia-final");' +
+  '    midia.src = url;' +
+  '    document.getElementById("tela-senha").style.display = "none";' +
+  '    document.getElementById("tela-conteudo").style.display = "block";' +
+  '    document.getElementById("btn-baixar").onclick = function(){' +
+  '      var a = document.createElement("a");' +
+  '      a.href = url; a.download = NOME;' +
+  '      document.body.appendChild(a); a.click(); document.body.removeChild(a);' +
+  '    };' +
+  '  }, 30);' +
+  '}' +
+  'document.getElementById("btn-abrir").addEventListener("click", tentarAbrir);' +
+  'document.getElementById("campo-senha").addEventListener("keydown", function(e){ if(e.key === "Enter") tentarAbrir(); });' +
+  '<\/script>' +
+  '</body></html>';
+}
+
+/* ---------- VÍDEO ---------- */
+var criptovideoArquivo = null;
+var criptovideoCriptografadoAtual = null;
+var criptovideoSenhaAtual = null;
+var criptovideoMimeAtual = null;
+var criptovideoNomeAtual = null;
+
+document.getElementById('criptovideo-arquivo').addEventListener('change', function(e){
+  var arquivo = e.target.files[0];
+  if(!arquivo) return;
+  criptovideoArquivo = arquivo;
+  var preview = document.getElementById('criptovideo-preview');
+  preview.src = URL.createObjectURL(arquivo);
+  preview.style.display = 'block';
+  document.getElementById('criptovideo-resultado').classList.remove('ativo');
+});
+
+document.getElementById('criptovideo-gerar').addEventListener('click', function(){
+  var senha = document.getElementById('criptovideo-senha').value;
+  if(!criptovideoArquivo){ alert('Escolha um vídeo primeiro.'); return; }
+  if(!senha){ alert('Digite uma senha.'); return; }
+
+  var leitor = new FileReader();
+  leitor.onerror = function(){ alert('Não foi possível ler esse arquivo de vídeo.'); };
+  leitor.onload = function(ev){
+    try{
+      var bytes = new Uint8Array(ev.target.result);
+      var criptografado = xorComSenha(bytes, senha);
+      criptovideoCriptografadoAtual = bufferParaBase64(criptografado);
+      criptovideoSenhaAtual = senha;
+      criptovideoMimeAtual = adivinharMime(criptovideoArquivo.name || '', criptovideoArquivo.type, 'video');
+      criptovideoNomeAtual = criptovideoArquivo.name || 'video-9x1convesor.mp4';
+      document.getElementById('criptovideo-resultado').classList.add('ativo');
+    }catch(erro){
+      alert('Não foi possível criptografar o vídeo: ' + erro.message);
+    }
+  };
+  leitor.readAsArrayBuffer(criptovideoArquivo);
+});
+
+document.getElementById('criptovideo-salvar').addEventListener('click', function(){
+  if(!criptovideoCriptografadoAtual){ alert('Criptografe um vídeo primeiro.'); return; }
+  var html = gerarPaginaProtegidaArquivo(criptovideoCriptografadoAtual, hashSenha(criptovideoSenhaAtual), criptovideoMimeAtual, criptovideoNomeAtual, 'video');
+  var blob = new Blob([html], {type:'text/html'});
+  var url = URL.createObjectURL(blob);
+  baixarArquivo(url, 'video-protegido-9x1convesor.html');
+});
+
+/* ---------- ÁUDIO ---------- */
+var criptoaudioArquivo = null;
+var criptoaudioCriptografadoAtual = null;
+var criptoaudioSenhaAtual = null;
+var criptoaudioMimeAtual = null;
+var criptoaudioNomeAtual = null;
+
+document.getElementById('criptoaudio-arquivo').addEventListener('change', function(e){
+  var arquivo = e.target.files[0];
+  if(!arquivo) return;
+  criptoaudioArquivo = arquivo;
+  var preview = document.getElementById('criptoaudio-preview');
+  preview.src = URL.createObjectURL(arquivo);
+  preview.style.display = 'block';
+  document.getElementById('criptoaudio-resultado').classList.remove('ativo');
+});
+
+document.getElementById('criptoaudio-gerar').addEventListener('click', function(){
+  var senha = document.getElementById('criptoaudio-senha').value;
+  if(!criptoaudioArquivo){ alert('Escolha um áudio primeiro.'); return; }
+  if(!senha){ alert('Digite uma senha.'); return; }
+
+  var leitor = new FileReader();
+  leitor.onerror = function(){ alert('Não foi possível ler esse arquivo de áudio.'); };
+  leitor.onload = function(ev){
+    try{
+      var bytes = new Uint8Array(ev.target.result);
+      var criptografado = xorComSenha(bytes, senha);
+      criptoaudioCriptografadoAtual = bufferParaBase64(criptografado);
+      criptoaudioSenhaAtual = senha;
+      criptoaudioMimeAtual = adivinharMime(criptoaudioArquivo.name || '', criptoaudioArquivo.type, 'audio');
+      criptoaudioNomeAtual = criptoaudioArquivo.name || 'audio-9x1convesor.mp3';
+      document.getElementById('criptoaudio-resultado').classList.add('ativo');
+    }catch(erro){
+      alert('Não foi possível criptografar o áudio: ' + erro.message);
+    }
+  };
+  leitor.readAsArrayBuffer(criptoaudioArquivo);
+});
+
+document.getElementById('criptoaudio-salvar').addEventListener('click', function(){
+  if(!criptoaudioCriptografadoAtual){ alert('Criptografe um áudio primeiro.'); return; }
+  var html = gerarPaginaProtegidaArquivo(criptoaudioCriptografadoAtual, hashSenha(criptoaudioSenhaAtual), criptoaudioMimeAtual, criptoaudioNomeAtual, 'audio');
+  var blob = new Blob([html], {type:'text/html'});
+  var url = URL.createObjectURL(blob);
+  baixarArquivo(url, 'audio-protegido-9x1convesor.html');
+});
+
+/* ============ FUNÇÃO AUXILIAR DE DOWNLOAD ============ */
+function baixarArquivo(url, nome){
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+</script>
+
+</body>
+</html>
